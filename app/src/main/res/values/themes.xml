@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.ListaCompra" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#2F9E6B</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+    </style>
+</resources>
