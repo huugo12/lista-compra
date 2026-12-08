@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Mi lista de la compra</title>
+<meta name="claude:search" content="Aplicación de lista de la compra en español. Añades productos con su cantidad, se agrupan por tipo (frutas, lácteos, despensa…), los tachas en el resumen, se guarda un registro de compras y puedes subir el ticket para ver qué compraste de la lista y qué fuera de ella.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--tx:#1f2a24;--mu:#6b7a70;--ac:#2f9e6b;--ac2:#e8f6ee;--bd:#e3eae4;--wa:#e8a33d;--rd:#d9534f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1b2620;--tx:#e8f0ea;--mu:#93a499;--ac:#44c389;--ac2:#1f3a2c;--bd:#2a382f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1b2620;--tx:#e8f0ea;--mu:#93a499;--ac:#44c389;--ac2:#1f3a2c;--bd:#2a382f;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px}
+.w{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#2f9e6b,#5cc08f);color:#fff;padding:22px 0 26px;border-radius:0 0 28px 28px;margin-bottom:16px}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.9;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;width:100%}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;font-weight:600}
+button.g{background:var(--ac2);color:var(--ac)}button.x{background:none;color:var(--mu);padding:6px 8px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.qty{display:flex;align-items:center;gap:6px;flex:0 0 auto}.qty button{width:36px;height:36px;padding:0;font-size:20px}.qty b{min-width:28px;text-align:center;font-size:18px}
+.cat{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-weight:700}.cat small{color:var(--mu);font-weight:500}
+.it{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:6px}
+.it .n{flex:1}.it.ok .n{text-decoration:line-through;color:var(--mu)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--ac);background:none;padding:0;color:#fff;font-size:15px;flex:0 0 auto}
+.ok .chk{background:var(--ac)}
+.pill{background:var(--ac2);color:var(--ac);border-radius:99px;padding:2px 10px;font-weight:700;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px;flex:1}
+nav button span{font-size:20px}nav button.on{color:var(--ac)}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.emp{text-align:center;color:var(--mu);padding:30px 10px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;margin:0 4px 4px 0;background:var(--ac2);color:var(--ac)}
+.tag.f{background:#fdf0d8;color:#a8741a}.tag.m{background:#fbe3e2;color:var(--rd)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#1f2a24;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;max-width:90%}
+.hide{display:none}
+</style></head><body>
+<header><div class="w"><h1>🛒 Mi lista de la compra</h1><p id="sub"></p></div></header>
+<div class="w">
+<section id="v-list">
+ <div class="card">
+  <input id="nm" placeholder="¿Qué necesitas comprar? Ej: leche, manzanas…" autocomplete="off">
+  <div id="add" class="hide" style="margin-top:10px">
+   <div class="row"><button class="g" id="ctb" type="button" style="text-align:left"></button><select id="ct" class="hide"></select>
+    <div class="qty"><button class="g" id="mi">−</button><b id="qn">1</b><button class="g" id="pl">+</button></div></div>
+   <button id="ab" style="width:100%;margin-top:10px">Añadir a la lista</button>
+  </div>
+ </div>
+ <div id="lst"></div>
+</section>
+<section id="v-sum" class="hide"></section>
+<section id="v-his" class="hide"></section>
+<section id="v-tic" class="hide">
+ <div class="card"><b>📷 Sube tu ticket</b>
+  <p style="color:var(--mu);margin:6px 0 10px">Compararé lo que compraste con tu lista actual y con la de tu última compra.</p>
+  <input type="file" id="fl" accept="image/*"><button id="sc" class="hide" style="width:100%">📷 Escanear ticket (galería)</button>
+  <p id="st" style="color:var(--mu)"></p>
+  <details id="man"><summary style="color:var(--mu);cursor:pointer">O pega el texto del ticket</summary>
+   <textarea id="tx" rows="5" placeholder="Un producto por línea" style="margin:8px 0"></textarea><button id="go">Comparar</button></details>
+ </div>
+ <div id="res"></div>
+</section>
+</div>
+<nav id="nav"></nav>
+<script>
+var CATS=[["🥬","Frutas y verduras","manzana pera platano plátano naranja limon limón tomate lechuga cebolla patata zanahoria fruta verdura pepino aguacate fresa uva ajo pimiento"],["🥩","Carne y pescado","pollo ternera cerdo carne pescado merluza salmon salmón atun atún jamon jamón chorizo salchicha gambas"],["🥛","Lácteos y huevos","leche queso yogur yogurt huevo mantequilla nata"],["🍞","Panadería","pan barra tostada bollo croissant galleta magdalena"],["🥫","Despensa","arroz pasta macarron espagueti aceite sal azucar azúcar harina legumbre lenteja garbanzo conserva salsa cereal café cafe cacao"],["🥤","Bebidas","agua refresco cerveza vino zumo cola te té"],["🧴","Limpieza e higiene","detergente lejia lejía jabon jabón champu champú papel gel pasta dientes fregasuelos suavizante"],["🧊","Congelados","helado congelado pizza"],["📦","Otros",""]];
+var S={items:[],hist:[],last:[]},tab="list",q=1;
+function ld(){try{var r=localStorage.getItem("lc1");if(r)S=JSON.parse(r)}catch(e){}}
+function sv(){try{localStorage.setItem("lc1",JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nz(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+var EXTRA=["hortaliza calabacin berenjena brocoli coliflor espinaca champinon seta mandarina kiwi melon sandia melocoton lima pina mango cereza ciruela granada apio puerro calabaza judia esparrago rucula canonigo acelga perejil albahaca nectarina higo","cordero pavo conejo hamburguesa filete lomo costilla bacon beicon panceta morcilla longaniza salchichon fuet sardina bacalao dorada lubina trucha mejillon calamar pulpo langostino sepia surimi pechuga muslo picada","kefir requeson mozzarella parmesano cheddar crema batido natillas flan huevos mantequilla margarina","baguette hogaza molde tostadas napolitana donut ensaimada bizcocho tarta pastel rosquilla biscote","legumbres alubias judias fideos tallarines vinagre mayonesa ketchup mostaza aceitunas mermelada miel nutella chocolate almendras nueces pipas snack pimienta especias infusion colacao avena muesli tortitas caldo sopa pure","coca fanta sprite tonica gaseosa cerveza vino cava sidra licor ron ginebra vodka whisky isotonico energetica","acondicionador desodorante colonia dentifrico cepillo hilo compresas tampones panuelos kleenex higienico servilletas fregona lavavajillas limpiador estropajo bayeta bolsas basura aluminio panales toallitas","helado pizza croquetas nuggets empanadillas lasana guisantes",""];
+function guess(t){var s=nz(t);if(/congelad/.test(s))return 7;if(/dientes|dental/.test(s))return 6;if(/frito|triturado|enlatad|conserva|salsa/.test(s))return 4;var w=s.split(/\s+/);for(var i=0;i<CATS.length-1;i++){var k=nz(CATS[i][2]+" "+EXTRA[i]).split(/\s+/);for(var j=0;j<w.length;j++){var x=w[j];if(x.length<2)continue;for(var m=0;m<k.length;m++){var y=k[m];if(!y)continue;if(x===y||(x.length>3&&y.length>3&&(x.indexOf(y)===0||y.indexOf(x)===0)))return i}}}return CATS.length-1}
+function upc(){var c=CATS[+$("ct").value];$("ctb").textContent=c[0]+" "+c[1]+" · cambiar"}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+$("ct").innerHTML=CATS.map(function(c,i){return'<option value="'+i+'">'+c[0]+" "+c[1]+"</option>"}).join("");
+$("nm").oninput=function(){var v=this.value.trim();$("add").className=v?"":"hide";if(v){$("ct").value=guess(v);upc()}};
+$("ctb").onclick=function(){$("ct").value=(+$("ct").value+1)%CATS.length;upc()};
+$("mi").onclick=function(){q=Math.max(1,q-1);$("qn").textContent=q};
+$("pl").onclick=function(){q++;$("qn").textContent=q};
+function addIt(){var n=$("nm").value.trim();if(!n)return;S.items.push({id:Date.now()+Math.random(),n:n,c:+$("ct").value,q:q,d:0});sv();$("nm").value="";$("add").className="hide";q=1;$("qn").textContent=1;render();$("nm").focus()}
+$("ab").onclick=addIt;$("nm").onkeydown=function(e){if(e.key==="Enter"){if($("add").className)return;$("ab").click()}};
+function groups(fn){var h="";CATS.forEach(function(c,i){var a=S.items.filter(function(x){return x.c===i});if(!a.length)return;h+='<div class="cat"><span style="font-size:22px">'+c[0]+"</span>"+esc(c[1])+" <small>"+a.length+"</small></div>"+a.map(fn).join("")});return h}
+function render(){var t=S.items.length,d=S.items.filter(function(x){return x.d}).length;
+ $("sub").textContent=t?d+" de "+t+" productos comprados":"Empieza añadiendo tu primer producto";
+ $("lst").innerHTML=t?groups(function(x){return'<div class="it"><div class="n">'+esc(x.n)+'</div><span class="pill">× '+x.q+'</span><button class="x" data-del="'+x.id+'" aria-label="Quitar">✕</button></div>'}):'<div class="emp">🧺<br>Tu lista está vacía.<br>Escribe arriba lo que necesitas.</div>';
+ if(tab==="sum"){$("v-sum").innerHTML=t?'<div class="card"><b>Resumen de la compra</b><div class="bar"><i style="width:'+(d/t*100)+'%"></i></div></div>'+groups(function(x){return'<div class="it'+(x.d?" ok":"")+'"><button class="chk" data-tg="'+x.id+'">'+(x.d?"✓":"")+'</button><div class="n">'+esc(x.n)+'</div><span class="pill">× '+x.q+"</span></div>"}):'<div class="emp">No hay nada que comprar todavía 🛍️</div>'}
+ if(tab==="his"){$("v-his").innerHTML=S.hist.length?S.hist.map(function(h,i){return'<div class="card"><div class="row"><b>🗓️ '+esc(h.date)+'</b><button class="x" data-dh="'+i+'" style="flex:0">Borrar</button></div><div style="margin-top:8px">'+h.items.map(function(x){return'<span class="tag">'+esc(x.n)+" ×"+x.q+"</span>"}).join("")+"</div></div>"}).join(""):'<div class="emp">📒<br>Aquí aparecerá el registro cuando marques todo como comprado.</div>'}
+ var T=[["list","📝","Lista"],["sum","✅","Resumen"],["his","📒","Registro"],["tic","🧾","Ticket"]];
+ $("nav").innerHTML=T.map(function(a){return'<button data-t="'+a[0]+'" class="'+(tab===a[0]?"on":"")+'"><span>'+a[1]+"</span>"+a[2]+"</button>"}).join("");
+ ["list","sum","his","tic"].forEach(function(k){$("v-"+k).className=k===tab?"":"hide"})}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var D=b.dataset;
+ if(D.t){tab=D.t;render();window.scrollTo(0,0)}
+ if(D.del){S.items=S.items.filter(function(x){return x.id!=D.del});sv();render()}
+ if(D.dh){S.hist.splice(+D.dh,1);sv();render()}
+ if(D.tg){var it=S.items.filter(function(x){return x.id==D.tg})[0];it.d=it.d?0:1;sv();
+  if(S.items.length&&S.items.every(function(x){return x.d})){S.hist.unshift({date:new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),items:S.items.map(function(x){return{n:x.n,q:x.q}})});S.last=S.items.map(function(x){return{n:x.n,q:x.q}});S.items=[];sv();toast("¡Compra completada! Guardada en el registro 🎉");tab="his"}
+  render()}});
+function match(a,b){a=nz(a);b=nz(b);if(a.indexOf(b)>-1||b.indexOf(a)>-1)return true;var wa=a.split(/\s+/),wb=b.split(/\s+/);return wa.some(function(x){x=x.replace(/s$/,"");return x.length>3&&wb.some(function(y){y=y.replace(/s$/,"");return x===y})})}
+function show(tk){var base=S.items.length?S.items.map(function(x){return{n:x.n}}):S.last,used={},ok=[],out=[];
+ tk.forEach(function(t){var m=base.filter(function(b){return match(t.n,b.n)})[0];if(m){used[m.n]=1;ok.push(t.n+(t.q>1?" ×"+t.q:""))}else out.push(t.n+(t.q>1?" ×"+t.q:""))});
+ var miss=base.filter(function(b){return!used[b.n]}).map(function(b){return b.n});
+ function bx(ti,cl,a,em){return'<div class="card"><b>'+ti+" ("+a.length+')</b><div style="margin-top:8px">'+(a.length?a.map(function(x){return'<span class="tag '+cl+'">'+esc(x)+"</span>"}).join(""):'<span style="color:var(--mu)">'+em+"</span>")+"</div></div>"}
+ $("res").innerHTML=bx("✅ Comprado de tu lista","",ok,"Ninguno")+bx("🛍️ Comprado fuera de la lista","f",out,"Nada extra")+bx("⚠️ De la lista y no comprado","m",miss,"¡Lo tienes todo!")}
+$("go").onclick=function(){var l=$("tx").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);if(l.length)show(l.map(function(n){return{n:n,q:1}}))};
+$("fl").onchange=async function(){var f=this.files[0];if(!f)return;$("st").textContent="Leyendo el ticket…";
+ try{var s=await claude.use("sample");if(!s)throw 0;
+  var r=await s.json("Esta imagen es un ticket de compra. Devuelve SOLO un array JSON con los productos comprados: [{\"n\":\"nombre corto del producto en minúsculas\",\"q\":cantidad numérica}]. Ignora totales, IVA y datos de la tienda.",{images:[f]});
+  var a=(Array.isArray(r)?r:r.items||[]).filter(function(x){return x&&x.n});show(a.map(function(x){return{n:String(x.n),q:+x.q||1}}));$("st").textContent="Ticket leído: "+a.length+" productos."}
+ catch(e){$("st").textContent="No he podido leer la imagen aquí. Pega el texto del ticket abajo.";$("man").open=true}};
+function tl(t){var bad=/total|iva|tarjeta|cambio|efectivo|fecha|cif|nif|gracias|ticket|factura|euros|entregado|visa|importe/i;return t.split("\n").map(function(s){return s.replace(/[0-9]+[,.][0-9]{2}/g,"").replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g," ").replace(/\s+/g," ").trim()}).filter(function(s){return s.length>2&&!bad.test(s)})}
+window.onTicketText=function(t){var a=tl(t);$("st").textContent="Ticket leído: "+a.length+" líneas.";show(a.map(function(n){return{n:n,q:1}}))};
+if(window.Android){$("sc").className="";$("fl").className="hide";$("sc").onclick=function(){$("st").textContent="Abriendo…";Android.scan()}}
+ld();render();
+</script></body></html>
